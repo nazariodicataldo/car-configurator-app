@@ -1,15 +1,14 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import { useColorScheme } from 'react-native';
+import { ThemeInitializer } from "@/components/theme-initializer";
+import { PortalHost } from "@rn-primitives/portal";
+import { Slot } from "expo-router";
+import { View } from "react-native";
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
-
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+export default function RootLayout() {
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
+    <View className="w-full bg-background dark:bg-background-dark min-h-screen">
+      <ThemeInitializer />
+      <Slot />
+      <PortalHost />
+    </View>
   );
 }

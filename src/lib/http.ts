@@ -23,8 +23,9 @@ export const http = axios.create({
   baseURL: myEnv.backendApiUrl,
 });
 
-http.interceptors.request.use(async (config) => {
+http.interceptors.request.use((config) => {
   const token = useAuthUserStore.getState().token;
+
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }

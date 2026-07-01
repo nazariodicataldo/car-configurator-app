@@ -1,5 +1,5 @@
 "use client";
-import { Avatar, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   Card,
   CardDescription,
@@ -7,7 +7,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-/* import { useAuthUserStore } from "@/features/auth/auth.store";
+/* 
 import { ConfigurationCard } from "@/features/configurations/components/configuration-card";
 import PreventiveModal from "@/features/configurations/components/preventive-modal";
 import { useConfigurationsQuery } from "@/features/configurations/configuration.queries";
@@ -18,6 +18,9 @@ import {
 import { cn } from "@/lib/utils";
 /* import { useSearchParams } from "next/navigation"; */
 /* import Numeration from "./numeration"; */
+import { useAuthUserStore } from "@/features/auth/auth.store";
+import { Mail } from "lucide-react-native";
+import { Text } from "react-native";
 import OrderBy from "./order-by";
 /* import Paginator from "./paginator";
 import Search from "./ui/search"; */
@@ -29,7 +32,9 @@ interface UserProfile1Props {
 type OrderByType = "name" | "created_at" | "id";
 
 const UserProfile1 = ({ className }: UserProfile1Props) => {
-  /*   const { user } = useAuthUserStore();
+  const { user } = useAuthUserStore();
+
+  /*   
   const [selected, setSelected] = useState<Configuration | null>(null);
   const searchParams = useSearchParams(); */
 
@@ -57,7 +62,7 @@ const UserProfile1 = ({ className }: UserProfile1Props) => {
   return (
     <section className={cn("py-0 ", className)}>
       <div className="flex justify-center">
-        <Card className="w-full text-center hover:border-transparent bg-card dark:bg-card-dark">
+        <Card className="w-full text-center hover:border-transparent bg-card ">
           <CardHeader className="pb-0">
             <div className="flex flex-col lg:flex-row items-center lg:items-start gap-4">
               <Avatar className="size-24" alt={"My avatar"}>
@@ -65,25 +70,27 @@ const UserProfile1 = ({ className }: UserProfile1Props) => {
                   source={{ uri: "https://github.com/mrzachnugent.png" }}
                   className="object-cover"
                 />
-                {/* <AvatarFallback className="text-2xl font-semibold">
-                  {user?.firstName
-                    .split(" ")
-                    .map((n) => n[0])
-                    .join("")
-                    .toUpperCase()}
-                </AvatarFallback> */}
+                <AvatarFallback className="text-2xl font-semibold">
+                  <Text>
+                    {user?.firstName
+                      .split(" ")
+                      .map((n) => n[0])
+                      .join("")
+                      .toUpperCase()}
+                  </Text>
+                </AvatarFallback>
               </Avatar>
               <div className="flex flex-col gap-2 items-start">
                 <CardTitle className="text-primary text-3xl font-semibold">
-                  {/* {user?.fullName} */}
+                  {user?.fullName}
                 </CardTitle>
                 <CardDescription className="text-sm text-muted-foreground">
-                  {/* {user?.email && (
+                  {user?.email && (
                     <span className="flex items-center gap-1.5">
                       <Mail className="size-3.5" />
                       <span>{user.email}</span>
                     </span>
-                  )} */}
+                  )}
                 </CardDescription>
               </div>
             </div>

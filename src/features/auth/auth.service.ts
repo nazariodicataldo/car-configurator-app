@@ -1,5 +1,7 @@
-// features/auth/auth.service.ts
+import { ForgotPasswordData } from "@/components/forgot-password-form";
+import { ResetPasswordData } from "@/components/reset-password-form";
 import { LoginData } from "@/components/sign-in-form";
+import { RegisterData } from "@/components/sign-up-form";
 import { ApiResponse, http } from "@/lib/http";
 import { User } from "../configurations/configuration.type";
 
@@ -11,8 +13,8 @@ export class AuthService {
     return response.data;
   }
 
-  /* static async register(
-    data: Omit
+  static async register(
+    data: Omit<
       RegisterData,
       "passwordConfirmation" | "firstName" | "lastName"
     > & {
@@ -21,10 +23,9 @@ export class AuthService {
       password_confirmation: string;
     },
   ) {
-    const response = await http.post<ApiResponse<{ user: User; token: string }>>(
-      "/auth/register",
-      data,
-    );
+    const response = await http.post<
+      ApiResponse<{ user: User; token: string }>
+    >("/auth/register", data);
     return response.data;
   }
 
@@ -58,5 +59,5 @@ export class AuthService {
   static async me() {
     const response = await http.get<ApiResponse<User>>("/auth/me");
     return response.data.data;
-  } */
+  }
 }

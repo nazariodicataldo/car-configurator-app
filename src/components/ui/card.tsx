@@ -10,7 +10,7 @@ function Card({
     <TextClassContext.Provider value="text-card-foreground">
       <View
         className={cn(
-          "bg-card dark:bg-card-dark border-border dark:border-border-dark text-muted-foreground dark:text-muted-dark-foreground flex flex-col gap-6 rounded-xl border py-6 shadow-sm shadow-black/5",
+          "bg-card border-border d text-muted-foreground  flex flex-col gap-6 rounded-xl border py-6 shadow-sm shadow-black/5",
           className,
         )}
         {...props}
@@ -39,7 +39,7 @@ function CardTitle({
       role="heading"
       aria-level={3}
       className={cn(
-        "font-semibold leading-none text-primary dark:text-primary-dark",
+        "font-semibold leading-none text-primary",
         className,
       )}
       {...props}

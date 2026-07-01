@@ -10,9 +10,9 @@ export function ThemeToggle() {
   const isDark = theme === "dark";
 
   // Sync NativeWind color scheme with the Zustand store
-  useEffect(() => {
+  /* useEffect(() => {
     setColorScheme(isDark ? "dark" : "light");
-  }, [isDark]);
+  }, [isDark]); */
 
   // Animated value: 0 = light, 1 = dark
   const anim = useRef(new Animated.Value(isDark ? 1 : 0)).current;

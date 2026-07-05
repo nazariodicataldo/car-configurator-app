@@ -1,4 +1,3 @@
-"use client";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   Card,
@@ -7,23 +6,25 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-/* 
-import { ConfigurationCard } from "@/features/configurations/components/configuration-card";
-import PreventiveModal from "@/features/configurations/components/preventive-modal";
 import { useConfigurationsQuery } from "@/features/configurations/configuration.queries";
 import {
   Configuration,
   configurationOrderBy,
-} from "@/features/configurations/configuration.type"; */
+} from "@/features/configurations/configuration.type";
 import { cn } from "@/lib/utils";
-/* import { useSearchParams } from "next/navigation"; */
-/* import Numeration from "./numeration"; */
 import { useAuthUserStore } from "@/features/auth/auth.store";
+import { ConfigurationCard } from "@/features/configurations/components/configuration-card";
+import { EmptyConfigurations } from "@/features/configurations/components/configuration-empty";
+import PreventiveModal from "@/features/configurations/components/preventive-modal";
+import { useLocalSearchParams } from "expo-router";
 import { Mail } from "lucide-react-native";
-import { Text } from "react-native";
+import { useState } from "react";
+import { Text, View } from "react-native";
+import Numeration from "./numeration";
 import OrderBy from "./order-by";
-/* import Paginator from "./paginator";
-import Search from "./ui/search"; */
+import Paginator from "./paginator";
+import Search from "./search";
+import { Skeleton } from "./ui/skeleton";
 
 interface UserProfile1Props {
   className?: string;
@@ -34,40 +35,44 @@ type OrderByType = "name" | "created_at" | "id";
 const UserProfile1 = ({ className }: UserProfile1Props) => {
   const { user } = useAuthUserStore();
 
-  /*   
   const [selected, setSelected] = useState<Configuration | null>(null);
-  const searchParams = useSearchParams(); */
+  const searchParams = useLocalSearchParams<{
+    name?: string;
+    page?: string;
+    order?: string;
+    orderBy?: string;
+  }>();
 
-  /*   const name = searchParams.get("name") ?? "";
-  const page = Number(searchParams.get("page")) ?? 1;
+  const name = searchParams.name ?? "";
+  const page = searchParams.page ? Number(searchParams.page) : 1;
   const userId = user?.id ?? "";
-  const order = searchParams.get("order") === "asc" ? "asc" : "desc";
-  const orderBy = (searchParams.get("orderBy") ?? "created_at") as OrderByType; */
+  const order = searchParams.order === "asc" ? "asc" : "desc";
+  const orderBy = (searchParams.orderBy ?? "created_at") as OrderByType;
 
-  /*   const { data, isPending } = useConfigurationsQuery({
+  const { data, isPending } = useConfigurationsQuery({
     params: {
       name,
       userId,
       order,
       orderBy,
-      perPage: 6,
+      perPage: 3,
       page,
     },
-  }); */
+  });
 
-  /*   const configurations = data?.data ?? [];
+  const configurations = data?.data ?? [];
   const pagination = data?.pagination;
-  const hasConfigurations = configurations.length > 0; */
+  const hasConfigurations = configurations.length > 0;
 
   return (
-    <section className={cn("py-0 ", className)}>
-      <div className="flex justify-center">
-        <Card className="w-full text-center hover:border-transparent bg-card ">
-          <CardHeader className="pb-0">
-            <div className="flex flex-col lg:flex-row items-center lg:items-start gap-4">
-              <Avatar className="size-24" alt={"My avatar"}>
+    <View className={cn("py-0", className)}>
+      <View className="flex items-center justify-center">
+        <Card className="w-full items-center hover:border-transparent bg-card">
+          <CardHeader className="w-full pb-0">
+            <View className="w-full flex flex-row justify-start items-center gap-4">
+              <Avatar className="size-20" alt={"My avatar"}>
                 <AvatarImage
-                  source={{ uri: "https://github.com/mrzachnugent.png" }}
+                  source={{ uri: `https://api.dicebear.com/9.x/bottts/svg?seed=${user?.email}&scale=70` }}
                   className="object-cover"
                 />
                 <AvatarFallback className="text-2xl font-semibold">
@@ -80,72 +85,76 @@ const UserProfile1 = ({ className }: UserProfile1Props) => {
                   </Text>
                 </AvatarFallback>
               </Avatar>
-              <div className="flex flex-col gap-2 items-start">
+              <View className="flex gap-2 items-start">
                 <CardTitle className="text-primary text-3xl font-semibold">
                   {user?.fullName}
                 </CardTitle>
                 <CardDescription className="text-sm text-muted-foreground">
                   {user?.email && (
-                    <span className="flex items-center gap-1.5">
+                    <View className="flex flex-row items-center gap-1.5">
                       <Mail className="size-3.5" />
-                      <span>{user.email}</span>
-                    </span>
+                      <Text>{user.email}</Text>
+                    </View>
                   )}
                 </CardDescription>
-              </div>
-            </div>
+              </View>
+            </View>
           </CardHeader>
-          <CardFooter className="flex flex-col items-start gap-2 mt-4">
-            <p className="text-primary text-lg font-semibold">
+          <CardFooter className="flex flex-col items-start gap-2 mt-4 w-full flex-grow">
+            <Text className="text-primary text-lg font-semibold mb-2">
               Configurazioni salvate
-            </p>
-            <div className="w-full flex flex-col lg:flex-row gap-8 lg:justify-between mb-6">
-              {/* <Search label="Cerca configurazione" /> */}
-              <OrderBy items={[]} defaultOrder={"apple"} />
-            </div>
+            </Text>
+            <View className="w-full flex gap-6 justify-between mb-6">
+              <Search label="Cerca configurazione" />
+              <OrderBy
+                items={configurationOrderBy}
+                defaultOrder={"created_at:desc"}
+              />
+            </View>
 
-            {/* {!!pagination && (
+            {!!pagination && (
               <Numeration isPending={isPending} pagination={pagination} />
-            )} */}
+            )}
 
-            {/* <div
+            <View
               className={cn(
-                "flex gap-4 items-center w-full",
+                "flex flex-row flex-wrap gap-4 items-center w-full",
                 configurations?.length === 0
                   ? "justify-center"
                   : "justify-start",
               )}
             >
               {isPending ? (
-                <div className="flex flex-wrap gap-6">
-                  {Array.from({ length: 6 }).map((_, pos) => (
-                    <Skeleton className="w-64 h-32" key={pos} />
+                <View className="flex w-full items-center gap-6">
+                  {Array.from({ length: 3 }).map((_, pos) => (
+                    <Skeleton className="w-full h-32" key={pos} />
                   ))}
-                </div>
+                </View>
               ) : hasConfigurations ? (
-                <div className="flex flex-wrap gap-6">
+                <View className="flex items-center gap-6 w-full">
                   {configurations?.map((conf) => (
                     <ConfigurationCard
                       key={conf.id}
                       configuration={conf}
-                      onClick={() => setSelected(conf)}
+                      className="w-full"
+                      onPress={() => setSelected(conf)}
                     />
                   ))}
-                </div>
+                </View>
               ) : (
                 <EmptyConfigurations />
               )}
-            </div> */}
-            {/* {!!pagination && <Paginator pagination={pagination} />} */}
+            </View>
+            {!!pagination && <Paginator pagination={pagination} />}
           </CardFooter>
         </Card>
-      </div>
-      {/* <PreventiveModal
+      </View>
+      <PreventiveModal
         configuration={selected ?? undefined}
         open={!!selected}
         onClose={() => setSelected(null)}
-      /> */}
-    </section>
+      />
+    </View>
   );
 };
 

@@ -3,7 +3,7 @@ import { View } from "react-native";
 
 const MePage = () => {
   return (
-    <View className="bg-background min-h-screen flex justify-center items-center">
+    <View className="w-full">
       <UserProfile1 />
     </View>
   );

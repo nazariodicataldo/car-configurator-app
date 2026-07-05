@@ -1,6 +1,6 @@
-"use client";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useState } from "react";
+import { useMemo } from "react";
+import { View } from "react-native";
 import {
   Select,
   SelectContent,
@@ -9,6 +9,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "./ui/select";
+import { Label } from "./ui/label";
 
 type OrderByProps = {
   label?: string;
@@ -28,81 +29,63 @@ const OrderBy = ({
 }: OrderByProps) => {
   const params = useLocalSearchParams<{ orderBy?: string; order?: string }>();
   const router = useRouter();
-  //const pathname = usePathname();
 
   const [defOrderBy, defOrder] = defaultOrder.split(":");
-  const compositeDefaultOrder = `${defOrderBy}:${defOrder}`;
 
-  const defaultValue =
+  // valore corrente derivato direttamente dai params
+  const currentValue =
     params.orderBy && params.order
       ? `${params.orderBy}:${params.order}`
-      : compositeDefaultOrder;
+      : `${defOrderBy}:${defOrder}`;
 
-  const [orderValue, setOrderValue] = useState(defaultValue);
+  const currentLabel =
+    items.find((it) => it.value === currentValue)?.label ?? "";
+
+  const selectValue = useMemo(
+    () => ({ label: currentLabel, value: currentValue }),
+    [currentLabel, currentValue],
+  );
 
   const handleOrderBy = (val: string) => {
     const [orderBy, order] = val.split(":");
 
-    // Costruisco i nuovi params partendo da quelli esistenti
-    const newParams = { ...params };
-
     if (defOrderBy === orderBy && defOrder === order) {
-      delete newParams.orderBy;
-      delete newParams.order;
+      router.setParams({ orderBy: undefined, order: undefined });
     } else {
-      newParams.orderBy = orderBy;
-      newParams.order = order;
+      router.setParams({ orderBy, order });
     }
-    router.setParams(newParams);
-    //router.replace({ pathname, params: newParams });
   };
 
-  const fruits = [
-    { label: "Apple", value: "apple" },
-    { label: "Banana", value: "banana" },
-    { label: "Blueberry", value: "blueberry" },
-    { label: "Grapes", value: "grapes" },
-    { label: "Pineapple", value: "pineapple" },
-  ];
-
-  const labelByFruit = fruits.find((f) => f.value === orderValue)?.value ?? "";
-
   return (
-    <Select
-      defaultValue={{
-        label: labelByFruit,
-        value: params.orderBy ?? defaultOrder,
-      }}
-      onValueChange={(opt) => {
-        if (opt?.value) {
-          const val = opt.value;
-          handleOrderBy(val);
-        }
-      }}
-      id="orderby-models"
-    >
-      <SelectTrigger className="w-[180px]">
-        <SelectValue placeholder={"Seleziona un opzione"} />
-      </SelectTrigger>
-      <SelectContent>
-        <SelectGroup>
-          {/* {items.map((item) => (
-            <SelectItem key={item.value} label={item.label} value={item.value}>
-              {item.label}
-            </SelectItem>
-          ))} */}
-          {fruits.map((fruit) => (
-            <SelectItem
-              key={fruit.value}
-              label={fruit.label}
-              value={fruit.value}
-            >
-              {fruit.label}
-            </SelectItem>
-          ))}
-        </SelectGroup>
-      </SelectContent>
-    </Select>
+    <View className="w-full flex gap-2">
+      <Label nativeID="order-by-component">{label}</Label>
+      <Select
+        aria-labelledby="order-by-component"
+        defaultValue={selectValue}
+        onValueChange={(opt) => {
+          if (opt?.value && opt.value !== currentValue) {
+            handleOrderBy(`${opt.value}:${defOrder}`);
+          }
+        }}
+      >
+        <SelectTrigger className="w-full">
+          <SelectValue placeholder={placeholder} />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectGroup>
+            {items.map((item) => (
+              <SelectItem
+                key={item.value}
+                label={item.label}
+                value={item.value}
+              >
+                {item.label}
+              </SelectItem>
+            ))}
+          </SelectGroup>
+        </SelectContent>
+      </Select>
+    </View>
   );
 };
 

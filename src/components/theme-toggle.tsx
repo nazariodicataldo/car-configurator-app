@@ -4,15 +4,15 @@ import { useColorScheme } from "nativewind";
 import { useEffect, useRef } from "react";
 import { Animated, Pressable, View } from "react-native";
 
+const TRACK_WIDTH = 64; // w-16
+const TRACK_HEIGHT = 32; // h-8
+const THUMB_SIZE = 24; // h-6 w-6
+const PADDING = 4; // distanza dal bordo (left-1 / top-1)
+
 export function ThemeToggle() {
   const { theme, toggle } = useThemeStore();
   const { setColorScheme } = useColorScheme();
   const isDark = theme === "dark";
-
-  // Sync NativeWind color scheme with the Zustand store
-  /* useEffect(() => {
-    setColorScheme(isDark ? "dark" : "light");
-  }, [isDark]); */
 
   // Animated value: 0 = light, 1 = dark
   const anim = useRef(new Animated.Value(isDark ? 1 : 0)).current;
@@ -25,10 +25,11 @@ export function ThemeToggle() {
     }).start();
   }, [isDark]);
 
-  // Thumb translates from x=4 (light) to x=30 (dark) — mirroring translate-x-1 / translate-x-7.5
+  // Il thumb parte ancorato a left: PADDING (sinistra).
+  // Il translateX è solo l'offset aggiuntivo per raggiungere il bordo destro.
   const thumbTranslateX = anim.interpolate({
     inputRange: [0, 1],
-    outputRange: [4, 30],
+    outputRange: [0, TRACK_WIDTH - THUMB_SIZE - PADDING * 2],
   });
 
   return (
@@ -40,7 +41,8 @@ export function ThemeToggle() {
         }
         accessibilityRole="switch"
         accessibilityState={{ checked: isDark }}
-        className="relative h-7 w-14 items-center justify-center rounded-full border border-border bg-secondary"
+        className="relative rounded-full border border-border bg-secondary"
+        style={{ width: TRACK_WIDTH, height: TRACK_HEIGHT }}
       >
         {/* Track fill */}
         <View
@@ -49,15 +51,21 @@ export function ThemeToggle() {
           }`}
         />
 
-        {/* Animated thumb */}
+        {/* Animated thumb — ancorato a sinistra, si muove solo con translateX */}
         <Animated.View
-          style={{ transform: [{ translateX: thumbTranslateX }] }}
-          className="absolute z-10 h-5 w-5 items-center justify-center rounded-full bg-primary shadow-sm"
+          style={{
+            width: THUMB_SIZE,
+            height: THUMB_SIZE,
+            left: PADDING,
+            top: PADDING * 2,
+            transform: [{ translateX: thumbTranslateX }],
+          }}
+          className="absolute z-10 items-center justify-center rounded-full bg-primary shadow-sm"
         >
           {isDark ? (
-            <Moon size={12} className="text-primary-foreground" />
+            <Moon size={14} className="text-primary-foreground" />
           ) : (
-            <Sun size={12} className="text-primary-foreground" />
+            <Sun size={14} className="text-primary-foreground" />
           )}
         </Animated.View>
       </Pressable>

@@ -1,6 +1,7 @@
 import { ThemeInitializer } from "@/components/theme-initializer";
 import { useAuthUserStore } from "@/features/auth/auth.store";
 import { useThemeStore } from "@/lib/theme.store";
+import { toastConfig } from "@/lib/toast-config";
 import { useHydration } from "@/lib/useHydration";
 import { PortalHost } from "@rn-primitives/portal";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -33,7 +34,7 @@ export default function RootLayout() {
         <Slot />
         <PortalHost />
       </QueryClientProvider>
-      <Toast visibilityTime={3000} />
+      <Toast visibilityTime={3000} config={toastConfig} />
     </View>
   );
 }

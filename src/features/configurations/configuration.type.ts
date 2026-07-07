@@ -64,6 +64,7 @@ export type User = {
   firstName: string;
   lastName: string;
   fullName: string;
+  emailVerifiedAt: string;
   email: string;
   role: "admin" | "user";
   configurations?: Configuration[];

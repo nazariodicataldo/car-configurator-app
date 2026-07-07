@@ -25,7 +25,7 @@ export class AuthService {
   ) {
     const response = await http.post<
       ApiResponse<{ user: User; token: string }>
-    >("/auth/register", data);
+    >("/auth/register", { ...data, registered_from_mobile: true });
     return response.data;
   }
 

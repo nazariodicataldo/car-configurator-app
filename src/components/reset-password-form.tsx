@@ -13,6 +13,7 @@ import { Text } from "@/components/ui/text";
 import { AuthService } from "@/features/auth/auth.service";
 import { cn } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { AxiosError } from "axios";
 import { Link, useLocalSearchParams, useRouter } from "expo-router";
 import { EyeClosed, EyeIcon } from "lucide-react-native";
 import { useRef, useState } from "react";
@@ -109,29 +110,38 @@ const ResetPasswordForm = ({
       email: userEmail,
     };
 
+    let toastType = "";
+    let text1 = "";
+
     try {
       const response = await AuthService.resetPassword(newData);
 
       if (!response.success) {
-        Toast.show({
-          type: "error",
-          text1: response.message,
-        });
-        return;
+        throw new Error(response.message);
       }
 
-      Toast.show({
-        type: "success",
-        text1: "Password modificata con successo",
-      });
+      // Imposto i messsaggi
+      toastType = "success";
+      text1 = "Password modificata con successo";
 
       reset();
       router.push("/login");
     } catch (error) {
       console.log(error);
+      // Imposto i messsaggi
+      toastType = "error";
+      text1 =
+        error instanceof AxiosError
+          ? (error.response?.data.message ??
+            "Errore durante il reset della password")
+          : error instanceof Error
+            ? error.message
+            : "Errore sconosciuto";
+    } finally {
+      // Mostro il messaggio del toast
       Toast.show({
-        type: "error",
-        text1: error instanceof Error ? error.message : "Errore sconosciuto",
+        type: toastType,
+        text1,
       });
     }
   };

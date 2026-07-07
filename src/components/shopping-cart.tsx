@@ -1,11 +1,11 @@
 import carPlaceholder from "@/assets/images/car-placeholder.png";
 import { Separator } from "@/components/ui/separator";
-import { Text } from "@/components/ui/text";
 import { Configuration } from "@/features/configurations/configuration.type";
 import { formatPrice } from "@/lib/utils";
 import { Antenna, Fuel, Leaf, Wind } from "lucide-react-native";
 import { Image, View } from "react-native";
 import { Badge } from "./ui/badge";
+import { Text } from "./ui/text";
 
 type ShoppingCartProps = {
   configuration: Configuration;
@@ -46,7 +46,7 @@ const ShoppingCart1 = ({ configuration }: ShoppingCartProps) => {
                       </Text>
                     )}
                   </View>
-                  <Text className="font-bold text-primary/60">
+                  <Text className="font-medium text-primary">
                     {formatPrice(configuration.vehiclePrice)}
                   </Text>
                 </View>
@@ -69,7 +69,7 @@ const ShoppingCart1 = ({ configuration }: ShoppingCartProps) => {
                     <Text>{configuration.engine?.fuel}</Text>
                   </Badge>
                 </View>
-                <Text className="font-bold text-primary/60">
+                <Text className="font-medium text-primary">
                   {formatPrice(configuration.enginePrice)}
                 </Text>
               </View>
@@ -117,7 +117,7 @@ const ShoppingCart1 = ({ configuration }: ShoppingCartProps) => {
                   </Text>
                 </View>
                 <View className="flex-col gap-3 mt-2">
-                  <Text className="font-bold text-primary/60">
+                  <Text className="font-medium text-primary">
                     {formatPrice(configuration.setupPrice)}
                   </Text>
                 </View>
@@ -142,7 +142,7 @@ const ShoppingCart1 = ({ configuration }: ShoppingCartProps) => {
                   </Text>
                 </View>
                 <View className="flex-col gap-3 mt-2">
-                  <Text className="font-bold text-primary/60">
+                  <Text className="font-medium text-primary">
                     {/* Se il colore della configurazione fa parte del default colore, non mostro il prezzo  */}
                     {configuration.color?.id ===
                     configuration.vehicle?.defaultColor?.id
@@ -173,7 +173,7 @@ const ShoppingCart1 = ({ configuration }: ShoppingCartProps) => {
                           <Text>Incluso nell'allestimento</Text>
                         </Badge>
                       ) : (
-                        <Text className="font-bold text-primary/60">
+                        <Text className="font-medium text-primary">
                           {formatPrice(configuration.colorPrice)}
                         </Text>
                       )}
@@ -208,8 +208,8 @@ const ShoppingCart1 = ({ configuration }: ShoppingCartProps) => {
 
         <View className="gap-4">
           <View className="flex-row justify-between">
-            <Text className="text-primary text-lg font-semibold">Totale</Text>
-            <Text className="text-primary text-lg font-semibold">
+            <Text className="text-xl font-semibold">Totale</Text>
+            <Text className="text-primary text-xl font-bold">
               {formatPrice(configuration.totalPrice)}
             </Text>
           </View>
@@ -220,4 +220,3 @@ const ShoppingCart1 = ({ configuration }: ShoppingCartProps) => {
 };
 
 export { ShoppingCart1 };
-

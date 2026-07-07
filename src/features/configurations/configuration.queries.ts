@@ -2,7 +2,7 @@ import {
   ConfigurationParams,
   ConfigurationService,
 } from "@/features/configurations/configuration.service";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 export function useConfigurationsQuery(options?: {
   enabled?: boolean;
@@ -12,5 +12,19 @@ export function useConfigurationsQuery(options?: {
     queryKey: ["configurations", options?.params],
     queryFn: () => ConfigurationService.index(options?.params),
     enabled: options?.enabled ?? true,
+  });
+}
+
+export function useDeleteConfigurationMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (configurationId: string) =>
+      ConfigurationService.destroy(configurationId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["configurations"],
+        exact: false,
+      });
+    },
   });
 }

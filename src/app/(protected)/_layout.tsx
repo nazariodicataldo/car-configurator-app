@@ -1,11 +1,13 @@
+import logo from "@/assets/images/logo.png";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
+import { Text } from "@/components/ui/text";
 import { AuthService } from "@/features/auth/auth.service";
 import { useAuthUserStore } from "@/features/auth/auth.store";
 import { Redirect, Stack, useRouter } from "expo-router";
-import { BrainCircuit, LogOut } from "lucide-react-native";
-import { Text, View } from "react-native";
+import { LogOut } from "lucide-react-native";
+import { Image, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Toast from "react-native-toast-message";
 
@@ -53,18 +55,27 @@ export default function ProtectedLayout() {
   return (
     <Stack
       screenOptions={{
-        contentStyle: {
-          padding: 8,
-        },
         header: () => (
-          <View className="flex-row items-center justify-between px-6">
-            <BrainCircuit />
+          <View className="flex-row bg-card items-center justify-between border-b border-border px-6 py-3">
+            {/* Logo */}
             <View className="flex-row items-center gap-2">
-              <Button onPress={handleLogout}>
-                <Icon as={LogOut} className="text-primary-foreground" />
-                <Text>Logout</Text>
-              </Button>
+              <View className="items-center justify-center rounded-lg bg-primary size-12">
+                <Image
+                  source={logo}
+                  style={{ width: 48, height: 48 }}
+                  resizeMode="contain"
+                />
+              </View>
+              <Text className="text-base font-semibold">Car Configurator</Text>
+            </View>
+
+            {/* Azioni */}
+            <View className="flex-row items-center gap-1">
               <ThemeToggle />
+              <Button variant="ghost" size="icon" onPress={handleLogout}>
+                <Icon as={LogOut} className="text-foreground" size={24} />
+                <Text className="sr-only">Logout</Text>
+              </Button>
             </View>
           </View>
         ),

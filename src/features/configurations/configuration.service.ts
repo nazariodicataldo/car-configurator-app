@@ -26,7 +26,6 @@ export type ConfigurationParams = {
 };
 
 export class ConfigurationService {
-    
   // Rotte CRUD di configurations
   static async index(params: ConfigurationParams | undefined = undefined) {
     const response = await http.get<ApiResponse<Configuration[]>>(
@@ -34,5 +33,13 @@ export class ConfigurationService {
       { params },
     );
     return response.data;
+  }
+
+  static async destroy(configurationId: string) {
+    const response = await http.delete<ApiResponse<null>>(
+      `/configurations/${configurationId}`,
+    );
+
+    return response.data.message;
   }
 }

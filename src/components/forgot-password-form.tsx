@@ -13,6 +13,7 @@ import { Text } from "@/components/ui/text";
 import { AuthService } from "@/features/auth/auth.service";
 import { cn } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { AxiosError } from "axios";
 import { Link } from "expo-router";
 import { Controller, useForm } from "react-hook-form";
 import { View } from "react-native";
@@ -49,28 +50,38 @@ const ForgotPasswordForm = ({
     });
 
   const handleForgotPassword = async (data: ForgotPasswordData) => {
+    let toastType = "";
+    let text1 = "";
+
     try {
       const response = await AuthService.forgotPassword(data);
 
       if (!response.success) {
-        Toast.show({
-          type: "error",
-          text1: response.message,
-        });
-        return;
+        throw new Error(response.message);
       }
 
-      Toast.show({
-        type: "success",
-        text1:
-          "È stato inviato un messaggio di verifica. Se l'email esiste, potrai modificare la password",
-      });
+      // Imposto i messsaggi
+      toastType = "success";
+      text1 =
+        "È stato inviato un messaggio di verifica. Se l'email esiste, potrai modificare la password";
+
       reset();
     } catch (error) {
       console.log(error);
+      // Imposto i messsaggi
+      toastType = "error";
+      text1 =
+        error instanceof AxiosError
+          ? (error.response?.data.message ??
+            "Errore durante l'invio dell'email")
+          : error instanceof Error
+            ? error.message
+            : "Errore sconosciuto";
+    } finally {
+      // Mostro il messaggio del toast
       Toast.show({
-        type: "error",
-        text1: error instanceof Error ? error.message : "Errore sconosciuto",
+        type: toastType,
+        text1,
       });
     }
   };

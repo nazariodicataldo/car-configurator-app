@@ -14,6 +14,7 @@ import { AuthService } from "@/features/auth/auth.service";
 import { useAuthUserStore } from "@/features/auth/auth.store";
 import { cn } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { AxiosError } from "axios";
 import { Link, useRouter } from "expo-router";
 import { EyeClosed, EyeIcon } from "lucide-react-native";
 import { useRef, useState } from "react";
@@ -77,7 +78,10 @@ const SignInForm = ({
       // Imposto i messsaggi
       toastType = "error";
 
-      text1 = error instanceof Error ? error.message : "Errore sconosciuto";
+      text1 =
+        error instanceof AxiosError
+          ? error.response?.data.message
+          : "Errore durante l'accesso";
     } finally {
       // Mostro il messaggio del toast
       Toast.show({

@@ -13,6 +13,7 @@ import { Text } from "@/components/ui/text";
 import { AuthService } from "@/features/auth/auth.service";
 import { cn } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { AxiosError } from "axios";
 import { Link, useRouter } from "expo-router";
 import { ChevronRight, EyeClosed, EyeIcon } from "lucide-react-native";
 import { useRef, useState } from "react";
@@ -101,6 +102,9 @@ const SignUpForm = ({
   const passwordConfirmationInputRef = useRef<TextInput>(null);
 
   const onSubmit = async (data: RegisterData) => {
+    let toastType = "";
+    let text1 = "";
+
     try {
       // Convertire i nomi in snake case
       const snakeCaseData = {
@@ -114,25 +118,31 @@ const SignUpForm = ({
       const response = await AuthService.register(snakeCaseData);
 
       if (!response.success) {
-        Toast.show({
-          type: "error",
-          text1: response.message,
-        });
-        return;
+        throw new Error(response.message);
       }
 
-      Toast.show({
-        type: "success",
-        text1: "Registrazione andata a buon fine",
-      });
+      // Imposto i messsaggi
+      toastType = "success";
+      text1 = response.message;
 
       reset();
       setShowEmailToVerify(data.email);
     } catch (error) {
       console.log(error);
+      // Imposto i messsaggi
+      toastType = "error";
+
+      text1 =
+        error instanceof AxiosError
+          ? (error.response?.data.message ?? "Errore durante la registrazione")
+          : error instanceof Error
+            ? error.message
+            : "Errore durante la registrazione";
+    } finally {
+      // Mostro il messaggio del toast
       Toast.show({
-        type: "error",
-        text1: error instanceof Error ? error.message : "Errore sconosciuto",
+        type: toastType,
+        text1,
       });
     }
   };
@@ -150,11 +160,9 @@ const SignUpForm = ({
                 Car Configurator
               </Text>
             </Link>
-            <View className="items-center gap-1.5 sm:items-start">
-              <CardTitle className="text-center text-xl sm:text-left">
-                {heading}
-              </CardTitle>
-              <CardDescription className="text-center sm:text-left">
+            <View className="gap-1.5 items-start">
+              <CardTitle className="text-center text-xl">{heading}</CardTitle>
+              <CardDescription className="text-left">
                 Benvenuto! Compila i campi per iniziare.
               </CardDescription>
             </View>
